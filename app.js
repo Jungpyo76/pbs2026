@@ -153,10 +153,74 @@
     $("#lb-img").alt = m[2];
     dlg.classList.toggle("is-wide", m[3]);
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
-    $(".lb-body").scrollTo(0, 0);
+    setZoom(1);
   }
   $("#lb-close").addEventListener("click", function () { dlg.close(); });
   dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+
+  /* 확대·축소: 1 = 화면에 맞춤, 최대 5배. 버튼, 두 손가락, 두 번 탭, Ctrl+휠 */
+  var lbBody = $(".lb-body"), lbImg = $("#lb-img"), zoom = 1, fitW = 0, ZMAX = 5;
+  function setZoom(z, cx, cy) {
+    z = Math.max(1, Math.min(ZMAX, z));
+    if (cx == null) { cx = lbBody.clientWidth / 2; cy = lbBody.clientHeight / 2; }
+    var prevW = lbImg.offsetWidth || 1;
+    // 확대 기준점(손가락·탭 위치)이 그대로 남도록 스크롤을 맞춥니다.
+    var px = (lbBody.scrollLeft + cx - lbImg.offsetLeft) / prevW;
+    var py = (lbBody.scrollTop + cy - lbImg.offsetTop) / (lbImg.offsetHeight || 1);
+    if (zoom === 1 || !fitW) {
+      dlg.classList.remove("is-zoomed"); lbImg.style.width = "";
+      fitW = lbImg.offsetWidth;
+    }
+    zoom = z;
+    dlg.classList.toggle("is-zoomed", z > 1);
+    lbImg.style.width = z > 1 ? Math.round(fitW * z) + "px" : "";
+    if (z > 1) {
+      lbBody.scrollLeft = lbImg.offsetLeft + px * lbImg.offsetWidth - cx;
+      lbBody.scrollTop = lbImg.offsetTop + py * lbImg.offsetHeight - cy;
+    } else { lbBody.scrollTo(0, 0); fitW = 0; }
+    $("#lb-out").disabled = z <= 1;
+    $("#lb-in").disabled = z >= ZMAX;
+    $("#lb-fit").textContent = z > 1 ? Math.round(z * 100) + "%" : "맞춤";
+  }
+  lbImg.addEventListener("load", function () { if (dlg.open) { fitW = 0; setZoom(1); } });
+  $("#lb-in").addEventListener("click", function () { setZoom(zoom * 1.5); });
+  $("#lb-out").addEventListener("click", function () { setZoom(zoom / 1.5); });
+  $("#lb-fit").addEventListener("click", function () { setZoom(1); });
+  window.addEventListener("resize", function () { if (dlg.open && zoom === 1) fitW = 0; });
+  function local(e) { var r = lbBody.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  lbBody.addEventListener("dblclick", function (e) {
+    var p = local(e); setZoom(zoom > 1 ? 1 : 2.5, p[0], p[1]);
+  });
+  lbBody.addEventListener("wheel", function (e) {
+    if (!e.ctrlKey) return;
+    e.preventDefault(); var p = local(e); setZoom(zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15), p[0], p[1]);
+  }, { passive: false });
+  // 두 손가락 확대·축소 (한 손가락 이동은 브라우저 기본 스크롤)
+  var pinch = null, lastTap = 0;
+  function two(t) {
+    var a = local(t[0]), b = local(t[1]);
+    return { d: Math.hypot(a[0] - b[0], a[1] - b[1]), c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] };
+  }
+  var tapStart = null;
+  lbBody.addEventListener("touchstart", function (e) {
+    tapStart = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+    if (e.touches.length === 2) { var g = two(e.touches); pinch = { d: g.d, z: zoom, c: g.c }; e.preventDefault(); }
+  }, { passive: false });
+  lbBody.addEventListener("touchmove", function (e) {
+    if (pinch && e.touches.length === 2) { e.preventDefault(); setZoom(pinch.z * two(e.touches).d / pinch.d, pinch.c[0], pinch.c[1]); }
+  }, { passive: false });
+  lbBody.addEventListener("touchend", function (e) {
+    if (e.touches.length < 2) pinch = null;
+    // iOS 에서도 두 번 탭이 확실히 되도록 직접 처리합니다.
+    var c = e.changedTouches[0];
+    var still = tapStart && Math.abs(c.clientX - tapStart[0]) < 12 && Math.abs(c.clientY - tapStart[1]) < 12;
+    if (!still) { lastTap = 0; return; }
+    if (e.touches.length === 0 && e.changedTouches.length === 1) {
+      var now = Date.now();
+      if (now - lastTap < 300) { e.preventDefault(); var p = local(e.changedTouches[0]); setZoom(zoom > 1 ? 1 : 2.5, p[0], p[1]); lastTap = 0; }
+      else lastTap = now;
+    }
+  });
 
   /* ---------- 진입 ---------- */
   function enter(user) {
