@@ -15,6 +15,7 @@ window.PBS_CONFIG = {
   links: {
     coffee: "https://deokhui-menu-order.depro48864.chatgpt.site/",
     survey: "https://forms.gle/jr5CQu8neujEeCsR7",
+    rounding: "", // ← 교실 라운딩 안내 링크를 넣으세요. 비어 있으면 사이드바·바로가기에 '준비중'으로 보입니다.
     schedulePdf: "assets/schedule.pdf",
     directionsPdf: "assets/directions.pdf",
     mapTransit: "https://map.naver.com/p/search/%EB%8C%80%EA%B5%AC%EB%8D%95%ED%9D%AC%ED%95%99%EA%B5%90", // 네이버지도 '대구덕희학교' 검색
@@ -110,7 +111,7 @@ window.PBS_CONFIG = {
     ["14:40", "14:50", "휴식 및 이동", "2부 분과 장소로 이동", "break"],
     ["14:50", "15:30", "분과 토의 2부", "5~8분과 · 내 분과 확인", "s2"],
     ["15:30", "15:40", "휴식 및 이동", "대구대학교 중강당", "break"],
-    ["15:40", "16:20", "전문가 강의", "대구대학교 박경옥 교수"],
+    ["15:40", "16:20", "행동이 안정된 다음, 우리는 무엇을 가르쳐야 하나?", "대구대학교 박경옥 교수"],
     ["16:20", "16:30", "정리 및 폐회 · 명찰 반납(기념품 교환)", "사회: 교사 손정호", "close"],
   ],
 

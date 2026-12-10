@@ -168,7 +168,7 @@
   /* ---------- 이미지 확대 (안내도·일정표) ---------- */
   var IMGS = {
     campus: ["캠퍼스 안내도", "assets/campus-map.jpg?v=20261211", "대구대학교 대명동캠퍼스 안내도 (확대)", true],
-    schedule: ["일정표", "assets/schedule.jpg?v=20261211", "컨퍼런스 일정표 (확대)", false],
+    schedule: ["일정표", "assets/schedule.jpg?v=20261212", "컨퍼런스 일정표 (확대)", false],
   };
   var dlg = $("#img-dialog");
   function openImg(key) {
