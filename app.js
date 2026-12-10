@@ -78,7 +78,13 @@
   }
 
   /* ---------- 로그인 ---------- */
-  $("#go-login").addEventListener("click", function () { show("login"); setTimeout(function () { $("#in-name").focus(); }, 300); });
+  // 휴대폰에서는 자동 포커스를 주지 않습니다. 손가락 탭 없이 포커스를 주면 키보드가 뜨지 않고,
+  // 이미 선택된 칸으로 처리되어 다시 눌러도 입력이 안 되는 문제가 생깁니다(iOS·카카오톡 브라우저 등).
+  var finePointer = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches;
+  $("#go-login").addEventListener("click", function () {
+    show("login");
+    if (finePointer) setTimeout(function () { $("#in-name").focus(); }, 300);
+  });
   $("#back-splash").addEventListener("click", function () { show("splash"); });
 
   $("#in-phone").addEventListener("input", function (e) { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
@@ -142,8 +148,8 @@
 
   /* ---------- 이미지 확대 (안내도·일정표) ---------- */
   var IMGS = {
-    campus: ["캠퍼스 안내도", "assets/campus-map.jpg", "대구대학교 대명동캠퍼스 안내도 (확대)", true],
-    schedule: ["일정표", "assets/schedule.jpg", "컨퍼런스 일정표 (확대)", false],
+    campus: ["캠퍼스 안내도", "assets/campus-map.jpg?v=20261211", "대구대학교 대명동캠퍼스 안내도 (확대)", true],
+    schedule: ["일정표", "assets/schedule.jpg?v=20261211", "컨퍼런스 일정표 (확대)", false],
   };
   var dlg = $("#img-dialog");
   function openImg(key) {
@@ -324,7 +330,7 @@
     } else if (!ni.isDay || ni.m >= mins(last[1])) {
       finished = true;
       html = '<span class="next-label">행사 종료</span><p class="next-title">참여해 주셔서 감사합니다 🙏</p>' +
-        '<p class="next-meta">명찰을 반납하고 기념품을 받아 가세요. 만족도 조사에도 꼭 참여해 주세요.</p>';
+        '<p class="next-meta">명찰을 반납하고 기념품을 받아 가세요' + (C.giftPlace ? " (" + esc(C.giftPlace) + ")" : "") + ". 만족도 조사에도 꼭 참여해 주세요.</p>";
       if (C.links.survey) btns.push('<a class="btn btn-primary" href="' + esc(C.links.survey) + '" target="_blank" rel="noopener">만족도 조사 ↗</a>');
     } else {
       var cur = null, nxt = null;
@@ -347,6 +353,7 @@
         html = '<span class="next-label live"><i></i>지금 진행 중</span>' +
           '<p class="next-title">' + esc(cur[2]) + "</p>" +
           '<p class="next-meta">' + cur[0] + "–" + cur[1] + " · " + esc(personal(cur) || cur[3] || " ") + "</p>" +
+          (cur[4] === "close" && C.giftPlace ? '<p class="next-meta">🎁 명찰 반납·기념품: ' + esc(C.giftPlace) + "</p>" : "") +
           '<div class="progress" role="progressbar" aria-valuenow="' + Math.round(pct) + '" aria-valuemin="0" aria-valuemax="100" aria-label="현재 순서 진행률"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
           '<p class="remain">' + (mins(cur[1]) - ni.m) + "분 남음</p>";
         if (nxt) {
