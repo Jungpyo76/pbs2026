@@ -17,7 +17,7 @@ window.PBS_CONFIG = {
     survey: "https://forms.gle/jr5CQu8neujEeCsR7",
     schedulePdf: "assets/schedule.pdf",
     directionsPdf: "assets/directions.pdf",
-    mapTransit: "https://map.naver.com/p/search/%EB%8C%80%EA%B5%AC%EB%8C%80%ED%95%99%EA%B5%90%20%EB%8C%80%EB%AA%85%EB%8F%99%EC%BA%A0%ED%8D%BC%EC%8A%A4",
+    mapTransit: "https://map.naver.com/p/search/%EB%8C%80%EA%B5%AC%EB%8D%95%ED%9D%AC%ED%95%99%EA%B5%90", // 네이버지도 '대구덕희학교' 검색
   },
 
   /* 강의자료(자료집)
