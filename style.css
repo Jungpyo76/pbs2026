@@ -215,6 +215,8 @@ button.link-btn { font: inherit; color: inherit; width: 100%; }
 button.link-btn::after { content: "🔍"; font-size: .85rem; }
 .link-btn::after { content: "↗"; position: absolute; top: 14px; right: 16px; color: var(--muted); font-weight: 700; }
 .link-btn.is-disabled { opacity: .55; cursor: not-allowed; }
+/* 바로가기 수가 홀수일 때 마지막 칸이 비지 않도록 */
+.link-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .link-btn.is-disabled::after { content: "준비 중"; font-size: .7rem; padding: 3px 8px; border-radius: 999px; background: var(--brand-3); color: var(--muted); }
 
 /* 다음 일정 카드 */
@@ -375,6 +377,13 @@ button.link-btn::after { content: "🔍"; font-size: .85rem; }
 .tab i { font-style: normal; font-size: 1.25rem; filter: grayscale(1); opacity: .7; transition: .2s; }
 .tab.is-active { background: var(--brand-3); color: var(--brand-2); }
 .tab.is-active i { filter: none; opacity: 1; transform: translateY(-1px); }
+.tab-ext { position: relative; text-decoration: none; }
+.tab span { white-space: nowrap; letter-spacing: -0.04em; }
+.tab-soon {
+  position: absolute; top: 2px; right: 50%; transform: translateX(calc(50% + 18px)); padding: 1px 5px; border-radius: 99px;
+  background: var(--accent); color: #3b2a00; font-style: normal; font-size: .56rem; font-weight: 800; line-height: 1.4;
+}
+.tab-ext.is-disabled i, .tab-ext.is-disabled span { opacity: .65; }
 
 /* 토스트 */
 .toast { position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + 30px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); background: #13231a; color: #fff; padding: 12px 18px; border-radius: 999px; font-weight: 600; font-size: .9rem; opacity: 0; pointer-events: none; transition: .3s; z-index: 50; max-width: calc(100% - 40px); text-align: center; }
@@ -397,6 +406,8 @@ button.link-btn::after { content: "🔍"; font-size: .85rem; }
   .bento { grid-template-columns: repeat(2, 1fr); }
   .card-hero { grid-column: 1 / -1; }
   .link-grid { grid-template-columns: repeat(3, 1fr); }
+  .link-grid > :last-child:nth-child(odd) { grid-column: auto; }
+  .link-grid > :last-child:nth-child(3n+1) { grid-column: 1 / -1; }
   .card-links, .card-next { grid-column: 1 / -1; }
   .session-cards { grid-template-columns: repeat(2, 1fr); }
   .tabbar { left: 50%; right: auto; transform: translateX(-50%); width: 480px; }
@@ -422,6 +433,12 @@ button.link-btn::after { content: "🔍"; font-size: .85rem; }
   .nav-item i { font-style: normal; font-size: 1.15rem; }
   .nav-item:hover { background: var(--brand-3); color: var(--text); }
   .nav-item.is-active { background: var(--brand); color: #fff; }
+  .nav-ext { text-decoration: none; }
+  .nav-ext span { flex: 1; }
+  .nav-soon { font-style: normal; font-size: .68rem; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: var(--brand-3); color: var(--muted); }
+  .nav-ext.is-disabled { cursor: not-allowed; }
+  .nav-ext.is-disabled i, .nav-ext.is-disabled span { opacity: .6; }
+  .nav-ext.is-disabled:hover .nav-soon { background: var(--surface-solid); }
   .side-hosts { margin-top: auto; padding: 16px 14px; border-radius: 16px; background: var(--brand-3); }
   .side-hosts small { display: block; font-size: .72rem; font-weight: 800; color: var(--brand-2); margin-bottom: 8px; }
   .side-hosts ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
@@ -434,7 +451,8 @@ button.link-btn::after { content: "🔍"; font-size: .85rem; }
   .card-hero { grid-column: span 7; padding: 26px; }
   .card-next { grid-column: span 5; }
   .card-links { grid-column: span 12; }
-  .link-grid { grid-template-columns: repeat(6, 1fr); }
+  .link-grid { grid-template-columns: repeat(7, 1fr); }
+  .link-grid > :last-child:nth-child(3n+1) { grid-column: auto; }
   .session-cards { grid-template-columns: repeat(2, 1fr); gap: 18px; }
   .timeline { max-width: 860px; }
   .tl { grid-template-columns: 120px 1fr; }
@@ -446,6 +464,7 @@ button.link-btn::after { content: "🔍"; font-size: .85rem; }
 @media (min-width: 1024px) and (max-width: 1240px) {
   .card-hero, .card-links, .card-next { grid-column: span 12; }
   .link-grid { grid-template-columns: repeat(3, 1fr); }
+  .link-grid > :last-child:nth-child(3n+1) { grid-column: 1 / -1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="style.css?v=20261217" />
+  <link rel="stylesheet" href="style.css?v=20261221" />
 </head>
 <body>
   <div class="bg-mesh" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -91,6 +91,7 @@
       </div>
       <nav class="nav" aria-label="메뉴">
         <button class="nav-item is-active" data-view="home"><i>🏠</i><span>홈</span></button>
+        <a class="nav-item nav-ext" id="nav-rounding" data-ext="rounding" href="#"><i>🏫</i><span>교실 라운딩</span><em class="nav-soon">준비중</em></a>
         <button class="nav-item" data-view="group"><i>🧭</i><span>내 분과</span></button>
         <button class="nav-item" data-view="schedule"><i>🗓️</i><span>일정</span></button>
         <button class="nav-item" data-view="map"><i>📍</i><span>오시는 길</span></button>
@@ -193,10 +194,10 @@
     <!-- 모바일 하단 탭 -->
     <nav class="tabbar" aria-label="하단 메뉴">
       <button class="tab is-active" data-view="home"><i>🏠</i><span>홈</span></button>
-      <button class="tab" data-view="group"><i>🧭</i><span>내 분과</span></button>
+      <a class="tab tab-ext" data-ext="rounding" href="#"><i>🏫</i><span>교실 라운딩</span><em class="tab-soon">준비중</em></a>
       <button class="tab" data-view="schedule"><i>🗓️</i><span>일정</span></button>
+      <button class="tab" data-view="group"><i>🧭</i><span>내 분과</span></button>
       <button class="tab" data-view="map"><i>📍</i><span>오시는 길</span></button>
-      <button class="tab" data-view="book"><i>📚</i><span>강의자료</span></button>
     </nav>
   </section>
 
@@ -224,8 +225,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- 파일을 고친 뒤 배포할 때 ?v= 뒤 숫자를 바꾸면 참가자 휴대폰에서도 새 내용이 바로 보입니다 -->
-  <script src="config.js?v=20261217"></script>
-  <script src="data.js?v=20261217"></script>
-  <script src="app.js?v=20261217"></script>
+  <script src="config.js?v=20261221"></script>
+  <script src="data.js?v=20261221"></script>
+  <script src="app.js?v=20261221"></script>
 </body>
 </html>

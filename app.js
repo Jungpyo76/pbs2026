@@ -145,7 +145,13 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
     if (history.replaceState) history.replaceState(null, "", "#" + view);
   }
-  $$(".nav-item, .tab").forEach(function (b) { b.addEventListener("click", function () { go(b.getAttribute("data-view")); }); });
+  $$(".nav-item[data-view], .tab[data-view]").forEach(function (b) { b.addEventListener("click", function () { go(b.getAttribute("data-view")); }); });
+  // 메뉴의 바깥 링크(사이드바·하단 메뉴의 교실 라운딩): 링크가 없으면 '준비중'
+  $$("[data-ext]").forEach(function (a) {
+    var url = C.links[a.getAttribute("data-ext")], soon = a.querySelector(".nav-soon, .tab-soon");
+    if (url) { a.href = url; a.target = "_blank"; a.rel = "noopener"; if (soon) soon.remove(); }
+    else { a.classList.add("is-disabled"); a.setAttribute("aria-disabled", "true"); }
+  });
   window.addEventListener("hashchange", function () {
     var h = location.hash.replace("#", "");
     if (me && VIEWS.indexOf(h) >= 0) go(h);
@@ -419,6 +425,7 @@
 
     var L = C.links;
     var items = [
+      ["rounding", "🏫", "교실 라운딩", "12:30–14:00 · 대구덕희학교", "#FDE7EF"],
       ["coffee", "☕", "커피 주문", "덕희 바리스타 커피&차", "#F5E6D3"],
       ["survey", "📝", "만족도 조사", "의견을 남겨 주세요", "#E3EEFF"],
       bookOpen() ? ["go:book", "📚", "강의자료", "바로 보기·내려받기", "#E6F4EA"]
