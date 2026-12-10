@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="style.css?v=20261213" />
+  <link rel="stylesheet" href="style.css?v=20261215" />
 </head>
 <body>
   <div class="bg-mesh" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -94,6 +94,7 @@
         <button class="nav-item" data-view="group"><i>🧭</i><span>내 분과</span></button>
         <button class="nav-item" data-view="schedule"><i>🗓️</i><span>일정</span></button>
         <button class="nav-item" data-view="map"><i>📍</i><span>오시는 길</span></button>
+        <button class="nav-item" data-view="book"><i>📚</i><span>강의자료</span></button>
       </nav>
       <div class="side-hosts">
         <small>주최</small>
@@ -143,8 +144,19 @@
         <ol class="timeline" id="timeline"></ol>
       </div>
 
-      <!-- 오시는 길 -->
-      <div class="view" data-view="map">
+      <!-- 강의자료 -->
+      <div class="view" data-view="book">
+        <div class="view-head">
+          <h3 class="view-title">강의자료</h3>
+          <a class="btn btn-primary sm" id="book-dl" download>⬇ PDF 내려받기</a>
+        </div>
+        <p class="book-note muted" id="book-note"></p>
+        <nav class="book-toc" id="book-toc" aria-label="강의자료 차례"></nav>
+        <div class="book-pages" id="book-pages"></div>
+        <div class="book-pos" id="book-pos" aria-hidden="true"></div>
+      </div>
+
+      <!-- 오시는 길 -->      <div class="view" data-view="map">
         <div class="view-head">
           <h3 class="view-title">오시는 길</h3>
         </div>
@@ -184,6 +196,7 @@
       <button class="tab" data-view="group"><i>🧭</i><span>내 분과</span></button>
       <button class="tab" data-view="schedule"><i>🗓️</i><span>일정</span></button>
       <button class="tab" data-view="map"><i>📍</i><span>오시는 길</span></button>
+      <button class="tab" data-view="book"><i>📚</i><span>강의자료</span></button>
     </nav>
   </section>
 
@@ -191,6 +204,10 @@
   <dialog class="lightbox" id="img-dialog" aria-labelledby="lb-title">
     <div class="lb-bar">
       <b id="lb-title"></b>
+      <div class="lb-zoom lb-pager" id="lb-pager" role="group" aria-label="쪽 넘기기" hidden>
+        <button type="button" id="lb-prev" aria-label="앞 쪽">‹</button>
+        <button type="button" id="lb-next" aria-label="다음 쪽">›</button>
+      </div>
       <div class="lb-zoom" role="group" aria-label="확대·축소">
         <button type="button" id="lb-out" aria-label="축소">−</button>
         <button type="button" id="lb-fit" class="fit" aria-label="화면에 맞추기">맞춤</button>
@@ -207,8 +224,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- 파일을 고친 뒤 배포할 때 ?v= 뒤 숫자를 바꾸면 참가자 휴대폰에서도 새 내용이 바로 보입니다 -->
-  <script src="config.js?v=20261213"></script>
-  <script src="data.js?v=20261213"></script>
-  <script src="app.js?v=20261213"></script>
+  <script src="config.js?v=20261215"></script>
+  <script src="data.js?v=20261215"></script>
+  <script src="app.js?v=20261215"></script>
 </body>
 </html>

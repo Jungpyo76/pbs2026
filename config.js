@@ -15,10 +15,33 @@ window.PBS_CONFIG = {
   links: {
     coffee: "https://deokhui-menu-order.depro48864.chatgpt.site/",
     survey: "https://forms.gle/jr5CQu8neujEeCsR7",
-    handbook: "", // ← 강의자료 다운로드 링크(구글 드라이브 등)를 넣으세요
     schedulePdf: "assets/schedule.pdf",
     directionsPdf: "assets/directions.pdf",
     mapTransit: "https://map.naver.com/p/search/%EB%8C%80%EA%B5%AC%EB%8C%80%ED%95%99%EA%B5%90%20%EB%8C%80%EB%AA%85%EB%8F%99%EC%BA%A0%ED%8D%BC%EC%8A%A4",
+  },
+
+  /* 강의자료(자료집)
+     - openAt 전에는 '공개 예정' 잠금 화면만 보입니다.
+     - 미리 새지 않도록 강의자료 파일(book 폴더)은 '공개대기' 폴더에 따로 두고,
+       행사 당일 아침에 site 폴더 안으로 옮겨 올립니다. (README 참고)
+     - 자료집이 바뀌면 python tools/build_book.py 를 실행하세요. */
+  book: {
+    openAt: "2026-12-19T09:00", // 공개 시각
+    openLabel: "12월 19일(토) 09:00 공개",
+    title: "제2회 PBS 실천 컨퍼런스 강의자료",
+    pdf: "book/pbs2026-handbook.pdf",
+    pdfName: "PBS_컨퍼런스_자료집.pdf", // 내려받을 때 저장되는 파일 이름
+    pdfSize: "21MB",
+    // [쪽 번호, 제목, 발표자]
+    sections: [
+      [1, "표지·목차", ""],
+      [3, "진로와 직업 교과 연계 스테이션 교수", "문해성 (다원학교)"],
+      [25, "공간구조화에 따른 스테이션 교수", "최윤정 (한국선진학교)"],
+      [47, "감각추구 행동 중재 사례", "김남희 (대구예아람학교)"],
+      [68, "기존 중재가 멈출 때", "정정순 (동해해솔학교)"],
+      [85, "STAND-TOKA 실천 사례", "정정표 (대구덕희학교)"],
+      [96, "전문가 강의: 행동이 안정된 다음, 우리는 무엇을 가르쳐야 하나", "박경옥 교수 (대구대학교)"],
+    ],
   },
 
   /* 분과 정보 (S·R·I·B 코드는 data.js 와 연결됩니다) */

@@ -126,7 +126,9 @@
   $("#logout-m").addEventListener("click", logout);
 
   /* ---------- 탭 ---------- */
+  var VIEWS = ["home", "group", "schedule", "map", "book"];
   function go(view) {
+    if (view === "book") renderBook();
     $$(".view").forEach(function (v) { v.classList.toggle("is-active", v.getAttribute("data-view") === view); });
     $$(".nav-item, .tab").forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-view") === view); });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -135,7 +137,7 @@
   $$(".nav-item, .tab").forEach(function (b) { b.addEventListener("click", function () { go(b.getAttribute("data-view")); }); });
   window.addEventListener("hashchange", function () {
     var h = location.hash.replace("#", "");
-    if (me && ["home", "group", "schedule", "map"].indexOf(h) >= 0) go(h);
+    if (me && VIEWS.indexOf(h) >= 0) go(h);
   });
   document.addEventListener("click", function (e) {
     var t = e.target.closest("[data-go]");
@@ -154,6 +156,7 @@
   var dlg = $("#img-dialog");
   function openImg(key) {
     var m = IMGS[key];
+    bookAt = 0; $("#lb-pager").hidden = true;
     $("#lb-title").textContent = m[0];
     $("#lb-img").src = m[1];
     $("#lb-img").alt = m[2];
@@ -228,6 +231,139 @@
     }
   });
 
+  /* ---------- 강의자료 (쪽 이미지로 바로 보기 + PDF 내려받기) ---------- */
+  var BK = C.book || {}, PAGES = window.PBS_BOOK_PAGES || [], bookAt = 0, bookDone = false;
+  var pageSrc = function (n) { return "book/p" + ("00" + n).slice(-3) + ".webp"; };
+  function sectionOf(n) {
+    var s = null;
+    (BK.sections || []).forEach(function (x) { if (x[0] <= n) s = x; });
+    return s;
+  }
+  /* 공개 전에는 잠금 화면만. 공개 뒤에 book/pages.js 를 불러와 쪽 목록을 만듭니다.
+     (파일이 아직 올라가 있지 않으면 '곧 공개' 안내 후 1분마다 다시 확인) */
+  var bookState = "";
+  function bookOpen() { return !BK.openAt || nowInfo().date >= new Date(BK.openAt); }
+  function bookMsg(icon, title, body) {
+    $("#book-dl").hidden = true;
+    $("#book-toc").hidden = true;
+    $("#book-note").textContent = "";
+    $("#book-pages").innerHTML = '<div class="card book-lock"><div class="book-lock-ico">' + icon + "</div><b>" + title + "</b><p>" + body + "</p></div>";
+  }
+  function untilText() {
+    var left = Math.ceil((new Date(BK.openAt) - nowInfo().date) / 60000);
+    if (left > 1440) return "D-" + Math.ceil((new Date(BK.openAt.slice(0, 10) + "T00:00") - new Date(nowInfo().date.toDateString())) / 86400000);
+    return rel(left) + "후 공개";
+  }
+  function renderBook() {
+    if (!bookOpen()) {
+      bookState = "";
+      bookMsg("🔒", esc(BK.openLabel || "공개 예정"),
+        "강의자료는 행사 당일 공개됩니다. <em>" + untilText() + "</em><br>공개 시각이 되면 이 화면에서 바로 보고 내려받을 수 있어요.");
+      return;
+    }
+    if (bookState === "ready" || bookState === "loading") return;
+    bookState = "loading";
+    bookMsg("⏳", "강의자료를 불러오는 중…", "잠시만 기다려 주세요.");
+    var s = document.createElement("script");
+    s.src = "book/pages.js?t=" + Math.floor(Date.now() / 60000);
+    s.onload = function () {
+      PAGES = window.PBS_BOOK_PAGES || [];
+      if (!PAGES.length) return s.onerror();
+      bookState = "ready"; bookDone = false; buildBook();
+    };
+    s.onerror = function () {
+      bookState = "";
+      bookMsg("📚", "곧 공개됩니다", "강의자료를 올리는 중입니다. 잠시 후 다시 확인해 주세요. (1분마다 자동으로 확인합니다)");
+    };
+    document.head.appendChild(s);
+  }
+  function refreshBookLock() {
+    var open = bookOpen();
+    $$(".nav-item[data-view=book] > i, .tab[data-view=book] > i").forEach(function (i) { i.textContent = open ? "📚" : "🔒"; });
+    var v = $('.view[data-view="book"]');
+    if (v && v.classList.contains("is-active") && bookState !== "ready") renderBook();
+  }
+  function buildBook() {
+    if (bookDone) return; bookDone = true;
+    $("#book-dl").hidden = false; $("#book-toc").hidden = false;
+    var dl = $("#book-dl");
+    dl.href = BK.pdf; dl.setAttribute("download", BK.pdfName || "");
+    dl.textContent = "⬇ PDF 내려받기" + (BK.pdfSize ? " (" + BK.pdfSize + ")" : "");
+    $("#book-note").textContent = "총 " + PAGES.length + "쪽 · 쪽을 누르면 크게 볼 수 있어요. 원본 PDF는 와이파이에서 내려받기를 권합니다.";
+    $("#book-toc").innerHTML = (BK.sections || []).map(function (s, i) {
+      return '<button type="button" data-page="' + s[0] + '"><b>' + (i ? i <= 5 ? "사례 " + i : "강의" : "📖") + "</b>" +
+        "<span>" + esc(s[1]) + "</span>" + (s[2] ? "<small>" + esc(s[2]) + "</small>" : "") + "</button>";
+    }).join("");
+    var heads = {};
+    (BK.sections || []).forEach(function (s) { heads[s[0]] = s; });
+    $("#book-pages").innerHTML = PAGES.map(function (wh, i) {
+      var n = i + 1, h = heads[n];
+      return (h ? '<h4 class="book-sec" id="sec-' + n + '">' + esc(h[1]) + (h[2] ? "<small>" + esc(h[2]) + "</small>" : "") + "</h4>" : "") +
+        '<button type="button" class="book-page" id="page-' + n + '" data-zoom-page="' + n + '" aria-label="' + n + '쪽 크게 보기">' +
+        '<img src="' + pageSrc(n) + '" width="' + wh[0] + '" height="' + wh[1] + '" loading="lazy" decoding="async" alt="강의자료 ' + n + '쪽" />' +
+        "<span>" + n + "</span></button>";
+    }).join("");
+    // 지금 보고 있는 쪽 표시
+    if ("IntersectionObserver" in window) {
+      var pos = $("#book-pos"), hideT;
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          var n = +e.target.getAttribute("data-zoom-page"), s = sectionOf(n);
+          pos.textContent = n + " / " + PAGES.length + (s && s[2] ? " · " + s[2].split(" (")[0] : "");
+          pos.classList.add("show"); clearTimeout(hideT);
+          hideT = setTimeout(function () { pos.classList.remove("show"); }, 1600);
+        });
+      }, { rootMargin: "-45% 0px -50% 0px" });
+      $$(".book-page").forEach(function (b) { io.observe(b); });
+    }
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-page]");
+    if (t) {
+      var n = +t.getAttribute("data-page"), el = $("#sec-" + n) || $("#page-" + n);
+      // 위에 붙어 있는 차례 띠에 가리지 않도록 그만큼 덜 내려갑니다.
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - $("#book-toc").offsetHeight - 12, behavior: "smooth" });
+    }
+    var z = e.target.closest("[data-zoom-page]");
+    if (z) openPage(+z.getAttribute("data-zoom-page"));
+  });
+  function openPage(n) {
+    n = Math.max(1, Math.min(PAGES.length, n));
+    bookAt = n;
+    $("#lb-title").textContent = n + " / " + PAGES.length + "쪽";
+    $("#lb-img").src = pageSrc(n);
+    $("#lb-img").alt = "강의자료 " + n + "쪽";
+    var wh = PAGES[n - 1];
+    dlg.classList.toggle("is-wide", wh[0] > wh[1]);
+    $("#lb-pager").hidden = false;
+    $("#lb-prev").disabled = n <= 1; $("#lb-next").disabled = n >= PAGES.length;
+    if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); }
+    setZoom(1);
+  }
+  $("#lb-prev").addEventListener("click", function () { if (bookAt) openPage(bookAt - 1); });
+  $("#lb-next").addEventListener("click", function () { if (bookAt) openPage(bookAt + 1); });
+  dlg.addEventListener("close", function () {
+    // 확대 보기에서 넘긴 쪽으로 목록도 맞춰 둡니다.
+    if (bookAt) { var el = $("#page-" + bookAt); if (el) el.scrollIntoView({ block: "center" }); }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!dlg.open || !bookAt) return;
+    if (e.key === "ArrowRight") openPage(bookAt + 1);
+    if (e.key === "ArrowLeft") openPage(bookAt - 1);
+  });
+  // 확대하지 않은 상태에서 좌우로 밀면 쪽 넘기기
+  (function () {
+    var sx = null, sy = 0;
+    lbBody.addEventListener("touchstart", function (e) { sx = e.touches.length === 1 && zoom === 1 ? e.touches[0].clientX : null; sy = e.touches[0].clientY; }, { passive: true });
+    lbBody.addEventListener("touchend", function (e) {
+      if (sx == null || !bookAt || zoom !== 1) return;
+      var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) openPage(bookAt + (dx < 0 ? 1 : -1));
+      sx = null;
+    });
+  })();
+
   /* ---------- 진입 ---------- */
   function enter(user) {
     me = user;
@@ -239,7 +375,7 @@
     renderPlaces();
     show("app");
     var h = location.hash.replace("#", "");
-    go(["home", "group", "schedule", "map"].indexOf(h) >= 0 ? h : "home");
+    go(VIEWS.indexOf(h) >= 0 ? h : "home");
     tick();
   }
 
@@ -274,12 +410,17 @@
     var items = [
       ["coffee", "☕", "커피 주문", "덕희 바리스타 커피&차", "#F5E6D3"],
       ["survey", "📝", "만족도 조사", "의견을 남겨 주세요", "#E3EEFF"],
-      ["handbook", "📚", "강의자료 다운로드", "발표·강의 자료", "#E6F4EA"],
+      bookOpen() ? ["go:book", "📚", "강의자료", "바로 보기·내려받기", "#E6F4EA"]
+        : ["go:book", "🔒", "강의자료", (C.book && C.book.openLabel) || "공개 예정", "#E6F4EA"],
       ["img:schedule", "🗓️", "일정표", "이미지로 보기", "#FFF2CC"],
       ["mapTransit", "🗺️", "길찾기", "네이버지도", "#E8F7F1"],
       ["img:campus", "🏫", "캠퍼스 안내도", "이미지로 보기", "#F3E8FF"],
     ];
     $("#link-grid").innerHTML = items.map(function (it) {
+      if (it[0].indexOf("go:") === 0) {
+        return '<button type="button" class="link-btn" data-go="' + it[0].slice(3) + '"><span class="ico" style="background:' + it[4] + '">' + it[1] +
+          "</span><b>" + it[2] + "</b><small>" + it[3] + "</small></button>";
+      }
       if (it[0].indexOf("img:") === 0) {
         return '<button type="button" class="link-btn" data-open-img="' + it[0].slice(4) + '"><span class="ico" style="background:' + it[4] + '">' + it[1] +
           "</span><b>" + it[2] + "</b><small>" + it[3] + "</small></button>";
@@ -421,7 +562,8 @@
     if (!me) return;
     renderNext();
     clearTimeout(tick._t);
-    tick._t = setTimeout(function () { renderHome(); renderTimeline(); tick(); }, 60000);
+    refreshBookLock();
+    tick._t = setTimeout(function () { if (!me) return; renderHome(); renderTimeline(); tick(); }, 60000);
   }
 
   /* ---------- 자동 로그인 ---------- */
