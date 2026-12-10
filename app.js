@@ -80,10 +80,21 @@
   /* ---------- 로그인 ---------- */
   // 휴대폰에서는 자동 포커스를 주지 않습니다. 손가락 탭 없이 포커스를 주면 키보드가 뜨지 않고,
   // 이미 선택된 칸으로 처리되어 다시 눌러도 입력이 안 되는 문제가 생깁니다(iOS·카카오톡 브라우저 등).
-  var finePointer = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches;
+  // 일부 안드로이드 브라우저(삼성 인터넷 등)는 스스로를 '마우스 기기'로 알리기도 해서,
+  // 터치가 가능한 기기면 모두 자동 포커스를 하지 않습니다.
+  var touchDevice = (navigator.maxTouchPoints || 0) > 0 || "ontouchstart" in window ||
+    (window.matchMedia && matchMedia("(any-pointer: coarse)").matches);
+  var finePointer = !touchDevice && window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches;
   $("#go-login").addEventListener("click", function () {
     show("login");
     if (finePointer) setTimeout(function () { $("#in-name").focus(); }, 300);
+  });
+  // 그래도 칸이 '선택만 되고 키보드가 없는' 상태라면, 손가락으로 누르는 순간 선택을 풀어
+  // 그 탭으로 다시 선택되게 합니다. (손가락 탭으로 선택돼야 키보드가 뜹니다)
+  $$("#login-form input[type=text], #login-form input[inputmode=numeric], #login-form input[type=tel]").forEach(function (inp) {
+    inp.addEventListener("touchstart", function () {
+      if (document.activeElement === inp) inp.blur();
+    }, { passive: true });
   });
   $("#back-splash").addEventListener("click", function () { show("splash"); });
 
