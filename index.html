@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0E5A36" />
+  <meta name="robots" content="noindex" />
+  <title>PBS 실천 컨퍼런스 안내</title>
+  <meta name="claude:search" content="컨퍼런스 참가자 안내 앱입니다. 성명과 휴대전화 뒷자리로 입장해 배정된 분과 토의 시간·장소와 분과 패들렛 버튼을 확인합니다. 초록색 카드형 화면에 일정표, 캠퍼스 안내도, 커피 주문·만족도 조사·강의자료 바로가기 버튼이 있습니다. 행사 안내 사이트, 모바일 초대장과 비슷합니다." />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="style.css?v=20261210" />
+</head>
+<body>
+  <div class="bg-mesh" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <!-- ① 초기 안내 화면 -->
+  <section id="splash" class="screen is-active" aria-labelledby="splash-title">
+    <div class="splash-inner">
+      <div class="splash-emblem">
+        <img src="assets/deokhui-emblem.png" width="256" height="256" alt="대구덕희학교 교표" />
+      </div>
+      <p class="eyebrow">THE 2ND CONFERENCE</p>
+      <h1 id="splash-title" class="hero-title">
+        <span class="hero-sub">제2회 응용행동분석기반</span>
+        PBS 실천<br class="m-only" /> 컨퍼런스
+      </h1>
+      <p class="hero-slogan" data-bind="slogan"></p>
+
+      <div class="chips">
+        <span class="chip"><b>📅</b><span data-bind="dateLabel"></span></span>
+        <span class="chip"><b>📍</b><span data-bind="venue"></span></span>
+      </div>
+
+      <div class="splash-grid">
+        <div class="glass mini">
+          <span class="mini-num">5</span><span class="mini-txt">학교 사례 발표</span>
+        </div>
+        <div class="glass mini">
+          <span class="mini-num">4</span><span class="mini-txt">선택형 분과 토의</span>
+        </div>
+        <div class="glass mini">
+          <span class="mini-num">2</span><span class="mini-txt">분과 참여 회차</span>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-xl" id="go-login">
+        내 분과 확인하고 입장하기 <span aria-hidden="true">→</span>
+      </button>
+      <p class="splash-foot">
+        <span class="host-label">주최</span>
+        <span class="host">대구덕희학교</span>
+        <span class="host">더문ABA연구소</span>
+        <span class="host">대구광역시교육청 정서장애 특성화 특수교육지원센터</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ② 본인 확인 -->
+  <section id="login" class="screen" aria-labelledby="login-title">
+    <form class="login-card glass" id="login-form" autocomplete="off" novalidate>
+      <button type="button" class="icon-btn back" id="back-splash" aria-label="처음 화면으로">←</button>
+      <div class="login-badge">🔐</div>
+      <h2 id="login-title">참가자 확인</h2>
+      <p class="muted">신청할 때 입력한 <b>성명</b>과 <b>휴대전화 뒷자리 4개</b>를 입력하세요.</p>
+
+      <label class="field">
+        <span>성명</span>
+        <input id="in-name" name="name" type="text" inputmode="text" placeholder="예) 홍길동" required />
+      </label>
+      <label class="field">
+        <span>휴대전화 뒷자리</span>
+        <input id="in-phone" name="phone" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="● ● ● ●" required />
+      </label>
+      <label class="remember"><input type="checkbox" id="in-remember" checked /> 이 기기에서 로그인 유지</label>
+
+      <p class="error" id="login-error" role="alert" hidden></p>
+      <button class="btn btn-primary btn-xl" type="submit">입장하기</button>
+      <button class="btn btn-ghost" type="button" id="guest-btn">명단에 없나요? 둘러보기</button>
+    </form>
+  </section>
+
+  <!-- ③ 메인 앱 -->
+  <section id="app" class="screen" aria-label="컨퍼런스 안내">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark"><img src="assets/deokhui-emblem.png" width="256" height="256" alt="대구덕희학교 교표" /></span>
+        <div><b>제2회 PBS 실천 컨퍼런스</b><small>2026.12.19.(토)</small></div>
+      </div>
+      <nav class="nav" aria-label="메뉴">
+        <button class="nav-item is-active" data-view="home"><i>🏠</i><span>홈</span></button>
+        <button class="nav-item" data-view="group"><i>🧭</i><span>내 분과</span></button>
+        <button class="nav-item" data-view="schedule"><i>🗓️</i><span>일정</span></button>
+        <button class="nav-item" data-view="map"><i>📍</i><span>오시는 길</span></button>
+      </nav>
+      <div class="side-hosts">
+        <small>주최</small>
+        <ul>
+          <li>대구덕희학교</li>
+          <li>더문ABA연구소</li>
+          <li>대구광역시교육청 정서장애 특성화 특수교육지원센터</li>
+        </ul>
+      </div>
+      <button class="btn btn-ghost logout" id="logout">로그아웃</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="hello">
+          <small id="hello-org"></small>
+          <h2><span id="hello-name"></span> 선생님, 반갑습니다 👋</h2>
+        </div>
+        <button class="icon-btn lt-desktop" id="logout-m" aria-label="로그아웃">⎋</button>
+      </header>
+
+      <!-- 홈 -->
+      <div class="view is-active" data-view="home">
+        <div class="bento">
+          <article class="card card-next" id="next-card" aria-live="polite"></article>
+          <article class="card card-hero" id="home-groups"></article>
+          <article class="card card-links">
+            <h3 class="card-title">바로가기</h3>
+            <div class="link-grid" id="link-grid"></div>
+          </article>
+        </div>
+      </div>
+
+      <!-- 내 분과 -->
+      <div class="view" data-view="group">
+        <h3 class="view-title">분과 배정 안내</h3>
+        <p class="muted">분과 토의는 두 번 진행됩니다. 시간에 맞추어 장소로 이동하고, 버튼을 눌러 분과 패들렛에 참여하세요.</p>
+        <div class="session-cards" id="session-cards"></div>
+      </div>
+
+      <!-- 일정 -->
+      <div class="view" data-view="schedule">
+        <div class="view-head">
+          <h3 class="view-title">전체 일정</h3>
+          <button type="button" class="btn btn-soft sm" data-open-img="schedule">일정표 이미지 🔍</button>
+        </div>
+        <ol class="timeline" id="timeline"></ol>
+      </div>
+
+      <!-- 오시는 길 -->
+      <div class="view" data-view="map">
+        <div class="view-head">
+          <h3 class="view-title">오시는 길</h3>
+        </div>
+        <div class="map-layout">
+        <figure class="map-figure">
+          <button type="button" class="map-thumb" data-open-img="campus" aria-label="캠퍼스 안내도 크게 보기">
+            <picture>
+              <source srcset="assets/campus-map.webp" type="image/webp" />
+              <img src="assets/campus-map.jpg" width="1286" height="1248" loading="lazy"
+                   alt="대구대학교 대명동캠퍼스 안내도: 외부·내부 주차장, 대구덕희학교, 대구보명학교, 중강당, 다누리홀 위치" />
+            </picture>
+            <span class="zoom-hint">🔍 눌러서 크게 보기</span>
+          </button>
+        </figure>
+        <div class="map-wrap">
+          <article class="card">
+            <p class="eyebrow dark">본 행사장</p>
+            <h4 class="venue-name" data-bind="venue"></h4>
+            <p class="muted" data-bind="address"></p>
+            <div class="btn-row">
+              <a class="btn btn-primary" data-link="mapTransit" target="_blank" rel="noopener">네이버지도 길찾기 ↗</a>
+              <button type="button" class="btn btn-soft" data-open-img="campus">안내도 크게 보기 🔍</button>
+            </div>
+          </article>
+          <article class="card">
+            <h3 class="card-title">주요 장소</h3>
+            <ul class="places" id="places"></ul>
+          </article>
+        </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 모바일 하단 탭 -->
+    <nav class="tabbar" aria-label="하단 메뉴">
+      <button class="tab is-active" data-view="home"><i>🏠</i><span>홈</span></button>
+      <button class="tab" data-view="group"><i>🧭</i><span>내 분과</span></button>
+      <button class="tab" data-view="schedule"><i>🗓️</i><span>일정</span></button>
+      <button class="tab" data-view="map"><i>📍</i><span>오시는 길</span></button>
+    </nav>
+  </section>
+
+  <!-- 안내도 확대 보기 -->
+  <dialog class="lightbox" id="img-dialog" aria-labelledby="lb-title">
+    <div class="lb-bar">
+      <b id="lb-title"></b>
+      <button type="button" class="icon-btn" id="lb-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="lb-body">
+      <img id="lb-img" alt="" />
+    </div>
+    <p class="lb-tip m-only">두 손가락으로 확대하거나 좌우로 밀어 보세요.</p>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 파일을 고친 뒤 배포할 때 ?v= 뒤 숫자를 바꾸면 참가자 휴대폰에서도 새 내용이 바로 보입니다 -->
+  <script src="config.js?v=20261210"></script>
+  <script src="data.js?v=20261210"></script>
+  <script src="app.js?v=20261210"></script>
+</body>
+</html>
