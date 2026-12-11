@@ -799,12 +799,13 @@
     var S = C.schedule, first = S[0], last = S[S.length - 1];
     var html, btns = [], finished = false;
     var delayNote = +C.delayMin > 0 ? '<span class="delay">현장 진행 ' + (+C.delayMin) + "분 지연</span>" : "";
+    var photoNote = C.photoNotice ? '<p class="next-note"><i aria-hidden="true">📷</i><span>' + esc(C.photoNotice) + "</span></p>" : "";
 
     if (!ni.isDay && ni.before) {
       var dd = Math.round((new Date(C.date + "T00:00:00") - new Date(ni.date.toDateString())) / 86400000);
       html = '<span class="next-label">D-' + dd + "</span>" +
         '<p class="next-title">' + esc(C.dateLabel) + "</p>" +
-        '<p class="next-meta">09:30부터 ' + esc(C.venue) + "에서 등록과 명찰 배부가 시작됩니다.</p>";
+        '<p class="next-meta">09:30부터 ' + esc(C.venue) + "에서 등록과 명찰 배부가 시작됩니다.</p>" + photoNote;
       btns.push('<button type="button" class="btn btn-primary" data-go="map">오시는 길</button>');
       btns.push('<button type="button" class="btn btn-soft" data-go="schedule">전체 일정</button>');
     } else if (!ni.isDay || ni.m >= mins(last[1])) {
@@ -823,7 +824,7 @@
         var left = mins(first[0]) - ni.m;
         html = '<span class="next-label">오늘 · ' + rel(left) + "후 시작</span>" +
           '<p class="next-title">' + esc(first[2]) + "</p>" +
-          '<p class="next-meta">' + first[0] + " · " + esc(first[3]) + "</p>";
+          '<p class="next-meta">' + first[0] + " · " + esc(first[3]) + "</p>" + photoNote;
         btns = actionsFor(first);
       } else {
         var total = mins(cur[1]) - mins(cur[0]), done = ni.m - mins(cur[0]);
@@ -833,6 +834,7 @@
         html = '<span class="next-label live"><i></i>지금 진행 중</span>' +
           '<p class="next-title">' + esc(cur[2]) + "</p>" +
           '<p class="next-meta">' + cur[0] + "–" + cur[1] + " · " + esc(personal(cur) || cur[3] || " ") + "</p>" +
+          (cur === first ? photoNote : "") +
           (cur[4] === "close" && C.giftPlace ? '<p class="next-meta">🎁 명찰 반납·기념품: ' + esc(C.giftPlace) + "</p>" : "") +
           '<div class="progress" role="progressbar" aria-valuenow="' + Math.round(pct) + '" aria-valuemin="0" aria-valuemax="100" aria-label="현재 순서 진행률"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
           '<p class="remain">' + (mins(cur[1]) - ni.m) + "분 남음</p>";

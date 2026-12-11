@@ -11,6 +11,8 @@ window.PBS_CONFIG = {
   address: "대구광역시 남구 성당로50길 33",
   contact: "운영본부(중강당 앞 등록 데스크)",
   giftPlace: "대구덕희학교 1층 또는 중강당 앞", // 명찰 반납·기념품 수령 장소
+  // 행사 전·당일 시작 전 첫 카드에 보이는 촬영 안내 (빈 문자열이면 숨김)
+  photoNotice: "컨퍼런스 중 사진 및 영상 촬영이 진행됩니다. 촬영 미동의 시 등록대에서 배부하는 마스크를 수령하여 착용해 주시기 바랍니다.",
 
   links: {
     coffee: "https://deokhui-menu-order.depro48864.chatgpt.site/",
