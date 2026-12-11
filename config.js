@@ -15,11 +15,24 @@ window.PBS_CONFIG = {
   links: {
     coffee: "https://deokhui-menu-order.depro48864.chatgpt.site/",
     survey: "https://forms.gle/jr5CQu8neujEeCsR7",
-    rounding: "", // ← 교실 라운딩 안내 링크를 넣으세요. 비어 있으면 사이드바·바로가기에 '준비중'으로 보입니다.
     schedulePdf: "assets/schedule.pdf",
     directionsPdf: "assets/directions.pdf",
     mapTransit: "https://map.naver.com/p/search/%EB%8C%80%EA%B5%AC%EB%8D%95%ED%9D%AC%ED%95%99%EA%B5%90", // 네이버지도 '대구덕희학교' 검색
   },
+
+  /* 교실 라운딩 안내(반별 관람 포인트·사진·배치도)
+     - openAt 전에는 '공개 예정' 잠금 화면만 보입니다.
+     - 파일은 '공개대기\rounding' 에 있고, 강의자료와 함께 당일 아침 site 폴더로 옮겨 올립니다.
+     - 내용이 바뀌면 python tools/build_rounding.py 를 실행하세요. */
+  rounding: {
+    openAt: "2026-12-19T09:00",
+    openLabel: "12월 19일(토) 09:00 공개",
+  },
+
+  /* 관리자 미리보기: 입장 화면 성명에 이 이름을 넣으면 비밀번호 칸이 나옵니다.
+     비밀번호로 site/secure 의 암호화 사본을 풀어 공개 전 강의자료·교실 라운딩을 봅니다.
+     (비밀번호·사본 만들기: python tools/build_secure.py) */
+  adminName: "관리자",
 
   /* 강의자료(자료집)
      - openAt 전에는 '공개 예정' 잠금 화면만 보입니다.
