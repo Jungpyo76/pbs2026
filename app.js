@@ -437,7 +437,7 @@
       if (!isOpen(C.rounding)) {
         $("#rd-lock").innerHTML = lockCard("🔒", esc(C.rounding.openLabel || "공개 예정"),
           "반별 관람 포인트·사진·배치도는 행사 당일 공개됩니다. <em>" + untilText(C.rounding.openAt) + "</em><br>" +
-          "교실 라운딩은 12:30–14:00, 대구덕희학교 2·3·4층에서 진행됩니다.");
+          "교실 라운딩은 12:30–14:00, 대구덕희학교에서 진행됩니다.");
       } else if (rdState !== "loading") loadRounding();
       return;
     }
