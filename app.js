@@ -406,7 +406,6 @@
   function initRounding(data) {
     RD = data; RDC = data.classes || []; RD_TAGS = []; tagCount = {};
     IMGS.floorplan = ["교실 라운딩 배치도", U("rounding/floorplan.jpg"), "교실 라운딩 배치도 (확대)", true];
-    $("#rd-plan-img").src = U("rounding/floorplan.webp");
     RDC.forEach(initClass);
     RD_TAGS.sort(function (a, b) { return tagCount[b[0]] - tagCount[a[0]]; });
   }
@@ -447,7 +446,6 @@
       rdBuilt = true;
       $("#rd-when").textContent = "12월 19일(토) " + (RD.time || "") + " · " + (RD.place || "");
       $("#rd-note").textContent = RD.note || "";
-      $(".rd-plan img").setAttribute("height", Math.round(2400 * (RD.floorplan ? RD.floorplan[1] / RD.floorplan[0] : 0.71)));
       $("#rd-floors").innerHTML = [0, 2, 3, 4].map(function (f) {
         var n = RDC.filter(function (c) { return !f || c.floor === f; }).length;
         return '<button type="button" role="tab" data-rd-floor="' + f + '">' + (f ? f + "층" : "전체") + " <small>" + n + "</small></button>";
